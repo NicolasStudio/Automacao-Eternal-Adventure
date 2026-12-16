@@ -4,7 +4,8 @@ Resource   ../variables/variables.robot
 
 *** Keywords ***
 Abrir o site e validar o titulo
-    Open Browser    ${url}   chrome
+    # Chrome sem som: a música do jogo não toca durante os testes
+    Open Browser    ${url}   chrome    options=add_argument("--mute-audio")
     Maximize Browser Window
     Title Should Be    Eternal Adventure
 
@@ -96,4 +97,99 @@ Fechar telas abertas do jogo
         Click Element    ${HUD_OPEN_WINDOW_CLOSE}
         Wait Until Element Is Not Visible    ${HUD_OPEN_WINDOW_CLOSE}    timeout=10s
     END
+
+Selecionar a dungeon
+    [Arguments]    ${dungeon}=forest_1
+    # ${dungeon}: chave de &{DUNGEONS} (ex: bosque_1) ou id do jogo (forest_1).
+    # Abre Dungeons, vai até a página do card, clica nele e devolve quantas
+    # vezes ela já foi concluída (o selo do card mostra "N/3").
+    ${card}=    Card da dungeon    ${dungeon}
+    Abrir no menu do jogo    Dungeons    ${DUNGEON_PREV_PAGE}
+    Wait Until Element Is Visible    ${DUNGEON_PREV_PAGE}    timeout=10s
+    Ir até a página da dungeon    ${card}
+    Click Element    ${card}
+    Wait Until Page Contains Element    ${card}.selected    timeout=5s
+    ${selo}=    Get Text    ${card} .dungeon-clears-badge
+    ${concluida}=    Evaluate    int($selo.split("/")[0])
+    RETURN    ${concluida}
+
+Card da dungeon
+    [Arguments]    ${dungeon}
+    ${id}=    Evaluate    $DUNGEONS.get($dungeon, $dungeon)
+    RETURN    css:#hud-screen .dungeon-card[data-id="${id}"]
+
+Ir até a página da dungeon
+    [Arguments]    ${card}
+    # As dungeons ficam em várias páginas e só a página atual existe na tela
+    ${achou}=    Status sem print    Page Should Contain Element    ${card}
+    IF    ${achou}    RETURN
+    # Volta para a primeira página e avança até encontrar o card
+    WHILE    True    limit=30
+        ${tem_anterior}=    Status sem print    Element Should Be Enabled    ${DUNGEON_PREV_PAGE}
+        IF    not ${tem_anterior}    BREAK
+        Click Element    ${DUNGEON_PREV_PAGE}
+    END
+    WHILE    True    limit=30
+        ${achou}=    Status sem print    Page Should Contain Element    ${card}
+        IF    ${achou}    RETURN
+        ${tem_proxima}=    Status sem print    Element Should Be Enabled    ${DUNGEON_NEXT_PAGE}
+        IF    not ${tem_proxima}    BREAK
+        Click Element    ${DUNGEON_NEXT_PAGE}
+    END
+    Fail    Dungeon não encontrada em nenhuma página: ${card}
+
+Validar nível para a dungeon
+    [Arguments]    ${dungeon}=forest_1
+    # Compara o nível do personagem com o nível mínimo do card.
+    # Retorna ${EMPTY} se pode entrar, ou a mensagem de nível insuficiente.
+    Selecionar a dungeon    ${dungeon}
+    ${card}=    Card da dungeon    ${dungeon}
+    ${nivel_minimo}=    Get Element Attribute    ${card}    data-level
+    ${nome}=    Get Element Attribute    ${card}    data-name
+    ${texto_nivel}=    Get Text    ${HUD_PLAYER_LEVEL}
+    ${nivel}=    Evaluate    int(re.sub(r"\\D", "", $texto_nivel))    modules=re
+    ${pode}=    Evaluate    ${nivel} >= ${nivel_minimo}
+    IF    ${pode}
+        Log    ${nome} (${dungeon}): exige nível ${nivel_minimo}, personagem nível ${nivel}
+        ${motivo}=    Set Variable    ${EMPTY}
+    ELSE
+        ${motivo}=    Set Variable    Você não tem nível suficiente: a dungeon ${dungeon} (${nome}) exige nível ${nivel_minimo}, personagem está no nível ${nivel}
+        Log    ${motivo}    WARN
+    END
+    RETURN    ${motivo}
+
+Verificar se pode pular a dungeon
+    [Arguments]    ${dungeon}=forest_1
+    # Depois de concluir a mesma dungeon 3 vezes, o jogo libera o botão Skip.
+    # Retorna True se o Skip está disponível.
+    ${concluida}=    Selecionar a dungeon    ${dungeon}
+    ${pode_pular}=    Status sem print    Element Should Be Enabled    ${DUNGEON_SKIP_BUTTON}
+    IF    ${pode_pular}
+        ${pode_pular}=    Status sem print    Element Should Be Visible    ${DUNGEON_SKIP_BUTTON}
+    END
+    ${texto}=    Set Variable If    ${pode_pular}    pode pular    precisa jogar
+    Log    Dungeon ${dungeon}: concluída ${concluida}/3 vezes, ${texto}
+    # Confere a regra: Skip só com 3 conclusões (o nível mínimo também conta)
+    IF    ${pode_pular} and ${concluida} < 3
+        Log    Skip apareceu com só ${concluida}/3 conclusões    WARN
+    ELSE IF    not ${pode_pular} and ${concluida} >= 3
+        Log    Dungeon concluída 3 vezes, mas o Skip não apareceu (nível abaixo do mínimo?)    WARN
+    END
+    RETURN    ${pode_pular}
+
+Pular a dungeon
+    # Precisa estar com a dungeon selecionada e o Skip liberado. O jogo simula
+    # a dungeon inteira e mostra o resultado. Retorna "concluida" ou "derrota".
+    Click Element    ${DUNGEON_SKIP_BUTTON}
+    Wait Until Element Is Visible    ${DUNGEON_SKIP_CONFIRM}    timeout=10s
+    Click Element    ${DUNGEON_SKIP_CONFIRM}
+    Wait Until Element Is Visible    ${DUNGEON_SKIP_RESULT_TITLE}    timeout=30s
+    ${titulo}=    Get Text    ${DUNGEON_SKIP_RESULT_TITLE}
+    ${valores}=    Get WebElements    ${DUNGEON_SKIP_RESULT_VALUES}
+    @{textos}=    Evaluate    [v.text for v in $valores]
+    Log    Skip: ${titulo} ${textos}
+    ${resultado}=    Set Variable If    "derrotado" in $titulo.lower()    derrota    concluida
+    Click Element    ${DUNGEON_SKIP_RESULT_CONTINUE}
+    Wait Until Element Is Not Visible    ${DUNGEON_SKIP_RESULT_CONTINUE}    timeout=10s
+    RETURN    ${resultado}
 
