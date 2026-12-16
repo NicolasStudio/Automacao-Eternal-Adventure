@@ -47,6 +47,8 @@ docs/imagens/                 prints usados neste README
 
 Os casos de teste só chamam keywords com nomes legíveis, como `Criar novo jogo` e `Selecionar a classe    samurai`. Os seletores, as esperas e os cliques ficam dentro dos keywords.
 
+Cada arquivo de teste abre o navegador no `Test Setup` e fecha no `Test Teardown`. Assim, cada caso começa com um navegador limpo, e o Chrome é fechado mesmo quando o teste falha.
+
 ## Cenários
 
 ### Login
