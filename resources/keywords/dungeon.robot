@@ -8,6 +8,14 @@ Resource   enfermaria.robot
 *** Keywords ***
 Jogar a dungeon
     [Arguments]    ${dungeon}=forest_1
+    # Joga a dungeon e, terminando de qualquer jeito (vitória, saída ou
+    # morte), salva o jogo para não perder nível, itens e ouro.
+    ${resultado}=    Jogar os andares da dungeon    ${dungeon}
+    Salvar o jogo
+    RETURN    ${resultado}
+
+Jogar os andares da dungeon
+    [Arguments]    ${dungeon}
     # Entra na dungeon e joga andar por andar até concluir, sair ou perder.
     # Retorna "concluida", "saiu" (vida baixa sem poção) ou "derrota".
     # Quando sai ou morre, cura a vida na enfermaria antes de terminar.
@@ -24,6 +32,10 @@ Jogar a dungeon
         ${ultimo_andar}=    Fechar modais de nível e aguardar a recompensa
         IF    ${ultimo_andar}
             Concluir a dungeon
+            ${vida}=    Ler vida    ${PLAYER_HP_TEXT}
+            IF    ${vida}[percentual] < ${VIDA_MINIMA_PERCENTUAL}
+                Curar vida completa na enfermaria
+            END
             RETURN    concluida
         END
 
@@ -148,15 +160,17 @@ Concluir a dungeon
     Log    Dungeon concluída
 
 Preparar para o próximo andar
-    # Com vida abaixo do mínimo, abre o inventário pelo modal de recompensa
-    # e cura. Retorna False se continuar abaixo do mínimo (sem poção).
-    ${vida}=    Ler vida    ${PLAYER_HP_TEXT}
-    IF    ${vida}[percentual] >= ${VIDA_MINIMA_PERCENTUAL}    RETURN    ${True}
-
-    Log    Vida em ${vida}[percentual]%, abaixo de ${VIDA_MINIMA_PERCENTUAL}%: abrindo o inventário para curar
+    # Pelo "Abrir Inventário" do modal de vitória: equipa o que tiver no
+    # inventário e, com vida abaixo do mínimo, usa poções.
+    # Retorna False se a vida continuar abaixo do mínimo (sem poção).
     Click Element    ${REWARD_INVENTORY}
     Wait Until Element Is Visible    ${CHARACTER_TAB_STATUS}    timeout=10s
-    Curar com poções até a vida mínima
+    Equipar itens do inventário
+    ${vida}=    Ler vida    ${PLAYER_HP_TEXT}
+    IF    ${vida}[percentual] < ${VIDA_MINIMA_PERCENTUAL}
+        Log    Vida em ${vida}[percentual]%, abaixo de ${VIDA_MINIMA_PERCENTUAL}%: usando poções
+        Curar com poções até a vida mínima
+    END
     # Fechar a tela Personagem volta para o modal de recompensa
     Click Element    ${CHARACTER_CLOSE}
     Wait Until Element Is Visible    ${REWARD_CONTINUE}    timeout=10s
@@ -195,14 +209,46 @@ Curar com poções até a vida mínima
     Log    Vida depois da cura: ${vida}[atual]/${vida}[maxima] (${vida}[percentual]%)
 
 Preparar o personagem para a dungeon
-    # Antes de entrar: identifica o personagem e, com a vida abaixo do
-    # mínimo, enche a vida na enfermaria.
+    # Falha se o personagem não puder entrar (vida baixa e sem ouro para curar)
+    ${pronto}=    Tentar preparar o personagem para a dungeon
+    IF    not ${pronto}
+        Fail    Personagem não está pronto para a dungeon: vida abaixo de ${VIDA_MINIMA_PERCENTUAL}% e sem ouro para a enfermaria
+    END
+
+Tentar preparar o personagem para a dungeon
+    # Identifica o personagem, equipa o que tiver no inventário e, com a vida
+    # abaixo do mínimo, cura na enfermaria. Retorna True se pode entrar.
     ${personagem}=    Identificar o personagem
+    Log    Personagem: nível ${personagem}[nivel], ouro ${personagem}[ouro], vida ${personagem}[vida_atual]/${personagem}[vida_maxima]
+    Equipar itens do inventário
     IF    ${personagem}[vida_percentual] < ${VIDA_MINIMA_PERCENTUAL}
         Log    Vida em ${personagem}[vida_percentual]%: indo para a enfermaria
         Curar vida completa na enfermaria
     END
     ${vida}=    Ler vida    ${PLAYER_HP_TEXT}
-    IF    ${vida}[percentual] < ${VIDA_MINIMA_PERCENTUAL}
-        Fail    Vida em ${vida}[percentual]% mesmo depois da enfermaria: não dá para entrar na dungeon
+    ${pronto}=    Evaluate    ${vida}[percentual] >= ${VIDA_MINIMA_PERCENTUAL}
+    RETURN    ${pronto}
+
+Jogar a dungeon várias vezes
+    [Arguments]    ${rodadas}=${RODADAS_DUNGEON}    ${dungeon}=forest_1
+    # Repete preparar + jogar a dungeon até ${rodadas} vezes. Para antes se o
+    # personagem não puder entrar (vida baixa e sem ouro para a enfermaria).
+    # Retorna quantas vezes deu cada resultado.
+    &{resumo}=    Create Dictionary    concluida=${0}    saiu=${0}    derrota=${0}
+    ${jogadas}=    Set Variable    ${0}
+    FOR    ${rodada}    IN RANGE    1    ${rodadas} + 1
+        Log    ===== Rodada ${rodada} de ${rodadas} =====
+        ${pronto}=    Tentar preparar o personagem para a dungeon
+        IF    not ${pronto}
+            Log    Parando na rodada ${rodada}: vida abaixo de ${VIDA_MINIMA_PERCENTUAL}% e sem ouro para a enfermaria    WARN
+            BREAK
+        END
+        ${resultado}=    Jogar a dungeon    ${dungeon}
+        Log    Rodada ${rodada}: ${resultado}
+        ${resumo}[${resultado}]=    Evaluate    ${resumo}[${resultado}] + 1
+        ${jogadas}=    Evaluate    ${jogadas} + 1
     END
+    ${personagem}=    Identificar o personagem
+    Log    Fim: ${jogadas} de ${rodadas} rodadas. Concluídas ${resumo}[concluida], saídas ${resumo}[saiu], derrotas ${resumo}[derrota]. Personagem nível ${personagem}[nivel], ouro ${personagem}[ouro]
+    Salvar o jogo
+    RETURN    ${resumo}

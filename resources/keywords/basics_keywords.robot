@@ -73,3 +73,27 @@ Abrir no menu do jogo
         Click Element    ${HUD_NAV_ITEMS}[${item}]
     END
 
+Salvar o jogo
+    # Botão Salvar da hud-toolbar: grava o progresso (nível, itens, ouro)
+    # para a próxima execução continuar de onde parou.
+    # A toolbar só existe fora de combate.
+    Fechar telas abertas do jogo
+    Wait Until Element Is Visible    ${HUD_TOOLBAR_TOGGLE}    timeout=15s
+    # A toolbar pode estar recolhida: abre pela seta antes de achar o Salvar
+    ${aberta}=    Status sem print    Element Should Be Visible    ${HUD_SAVE_BUTTON}
+    IF    not ${aberta}
+        Click Element    ${HUD_TOOLBAR_TOGGLE}
+        Wait Until Element Is Visible    ${HUD_SAVE_BUTTON}    timeout=5s
+    END
+    Click Element    ${HUD_SAVE_BUTTON}
+    Wait Until Element Contains    ${GAME_TOAST}    Jogo salvo!    timeout=10s
+    Log    Jogo salvo
+
+Fechar telas abertas do jogo
+    # Cidade, Personagem e Dungeons abrem por cima da toolbar
+    ${aberta}=    Status sem print    Element Should Be Visible    ${HUD_OPEN_WINDOW_CLOSE}
+    IF    ${aberta}
+        Click Element    ${HUD_OPEN_WINDOW_CLOSE}
+        Wait Until Element Is Not Visible    ${HUD_OPEN_WINDOW_CLOSE}    timeout=10s
+    END
+

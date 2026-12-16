@@ -72,3 +72,47 @@ Contar itens do inventário
         Set To Dictionary    ${inventario}    ${nome}=${quantidade}
     END
     RETURN    ${inventario}
+
+Equipar itens do inventário
+    # Precisa estar na tela Personagem. Para cada espaço vazio, tenta os
+    # itens daquele tipo no inventário até um equipar (o jogo recusa item
+    # de nível maior ou de outra classe). Retorna quantos itens equipou.
+    Click Element    ${CHARACTER_TAB_EQUIPPED}
+    ${equipados}=    Set Variable    ${0}
+    FOR    ${nome}    ${slot}    IN    &{EQUIPMENT_SLOTS}
+        ${espaco}=    Set Variable    css:#hud-screen .equipment-slot[data-slot="${slot}"] .equipment-item
+        Wait Until Element Is Visible    ${espaco}    timeout=10s
+        ${atual}=    Get Text    ${espaco}
+        IF    $atual.strip().lower() != "nenhum"    CONTINUE
+
+        # Anel e amuleto dividem a aba Acessórios: separa pelo nome do item
+        ${aba}=    Set Variable If    $slot in ("ring", "amulet")    accessory    ${slot}
+        ${filtro}=    Set Variable If
+        ...    $slot == "ring"      [img[starts-with(@alt,"Anel")]]
+        ...    $slot == "amulet"    [img[starts-with(@alt,"Amuleto")]]
+        ...    ${EMPTY}
+        ${itens}=    Set Variable    //*[@id="hud-screen"]//div[contains(@class,"inventory-slot") and contains(@class,"has-item")]${filtro}
+
+        ${locator_aba}=    Set Variable    css:#hud-screen .inventory-tab[data-tab="${aba}"]
+        Click Element    ${locator_aba}
+        Wait Until Page Contains Element    ${locator_aba}.active    timeout=5s
+        ${quantidade}=    Get Element Count    xpath:${itens}
+        FOR    ${i}    IN RANGE    1    ${quantidade + 1}
+            Click Element    xpath:(${itens})[${i}]
+            ${pode}=    Status sem print    Element Should Be Enabled    ${EQUIP_BUTTON}
+            IF    not ${pode}    CONTINUE
+            Click Element    ${EQUIP_BUTTON}
+            Sleep    0.5s
+            ${atual}=    Get Text    ${espaco}
+            IF    $atual.strip().lower() != "nenhum"
+                Log    Equipou ${atual} em ${nome}
+                ${equipados}=    Evaluate    ${equipados} + 1
+                BREAK
+            END
+            # Não equipou (nível ou classe): a grade redesenha, volta para a aba
+            Click Element    ${locator_aba}
+            Wait Until Page Contains Element    ${locator_aba}.active    timeout=5s
+        END
+    END
+    Log    Itens equipados agora: ${equipados}
+    RETURN    ${equipados}
