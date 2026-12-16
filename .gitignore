@@ -1,0 +1,11 @@
+# Credenciais da conta de teste
+resources/variables/credenciais.robot
+
+# Saídas do Robot Framework
+results/
+log.html
+output.xml
+report.html
+selenium-screenshot-*.png
+
+__pycache__/
