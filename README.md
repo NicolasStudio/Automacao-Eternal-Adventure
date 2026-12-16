@@ -1,5 +1,7 @@
 # Automação Eternal Adventure
 
+[![Testes](https://github.com/NicolasStudio/Automacao-Eternal-Adventure/actions/workflows/testes.yml/badge.svg)](https://github.com/NicolasStudio/Automacao-Eternal-Adventure/actions/workflows/testes.yml)
+
 Testes automatizados de ponta a ponta do [Eternal Adventure](https://nicolasstudio.github.io/Eternal-Adventure/), um RPG de navegador. A automação usa **Robot Framework** com **SeleniumLibrary** e joga como um jogador de verdade: faz login, cria ou continua um personagem, confere o estado dele, cura a vida na enfermaria e enfrenta uma dungeon andar por andar.
 
 ## Tecnologias
@@ -33,6 +35,16 @@ Testes automatizados de ponta a ponta do [Eternal Adventure](https://nicolasstud
 
    Para rodar só um arquivo, troque `tests` pelo caminho dele, por exemplo `tests/criar_novo_jogo.robot`. O relatório fica em `results/report.html`.
 
+   Para rodar sem abrir a janela do Chrome, use `-v BROWSER:headlesschrome`.
+
+### No GitHub Actions
+
+A cada push na `main`, o workflow [`testes.yml`](.github/workflows/testes.yml) roda os testes rápidos com o Chrome sem janela: login, continuar o jogo, personagem, enfermaria, loja, venda e PVP. O relatório de cada execução fica disponível para download na aba **Actions**, como `relatorio`. Também dá para rodar manualmente pelo botão **Run workflow**.
+
+Ficam de fora o `criar_novo_jogo.robot`, que sobrescreve o personagem, e o `dungeon.robot`, que é um loop longo. Esses rodam localmente.
+
+O e-mail e a senha da conta de teste vêm dos secrets `EMAIL` e `PASSWORD` do repositório (**Settings → Secrets and variables → Actions**). O workflow monta o `credenciais.robot` com eles na hora de rodar.
+
 ## Estrutura
 
 ```
@@ -49,6 +61,15 @@ docs/imagens/                 prints usados neste README
 Os casos de teste só chamam keywords com nomes legíveis, como `Criar novo jogo` e `Selecionar a classe    samurai`. Os seletores, as esperas e os cliques ficam dentro dos keywords.
 
 Cada arquivo de teste abre o navegador no `Test Setup` e fecha no `Test Teardown`. Assim, cada caso começa com um navegador limpo, e o Chrome é fechado mesmo quando o teste falha. O Chrome abre sem som (`--mute-audio`), então a música do jogo não toca durante os testes.
+
+## Decisões técnicas
+
+- **Esperas pela tela, não por tempo.** O jogo é uma SPA: o painel de login, os modais e as telas são criados depois que a página carrega, e a tela de carregamento fica por cima interceptando os cliques. Os testes esperam o elemento certo aparecer (ou a tela de carregamento sumir) em vez de usar `Sleep`.
+- **Seletores com escopo.** Alguns elementos existem duas vezes na página, um escondido e outro visível, como os campos de nome do login e da criação de personagem. Os seletores ficam presos ao modal ou à tela certa (`.continue-modal`, `#hud-screen`).
+- **Menu que fecha ao clicar de novo.** No menu de baixo, clicar num item que já está aberto fecha a tela. O keyword `Abrir no menu do jogo` confere se a tela já está aberta antes de clicar.
+- **Verificações sem print.** Para perguntar "esse elemento está aqui?", o SeleniumLibrary tira um print a cada falha, e uma rodada de dungeon gerava dezenas deles. O keyword `Status sem print` faz a pergunta com o print desligado.
+- **Um personagem só, com progresso salvo.** Todos os testes continuam o mesmo personagem e salvam o jogo no fim, como um jogador de verdade. Por isso a ordem importa e os resultados mudam entre execuções (a dungeon pode ser vencida ou perdida). Os testes tratam os dois casos, e a dungeon termina como SKIP quando o personagem não tem nível para ela.
+- **Credenciais fora do git.** O e-mail e a senha ficam no `credenciais.robot`, que está no `.gitignore`. No GitHub Actions, eles vêm dos secrets.
 
 ## Cenários
 
@@ -220,4 +241,3 @@ A automação vai crescer seguindo a jornada de um jogador dentro do jogo.
 - [x] Loja: comprar poções
 - [x] Mercado: vender itens repetidos
 - [x] PVP: entrar na fila e cancelar
-- [ ] PVP e Cooperativo: combate (precisa de uma segunda conta em outro navegador)

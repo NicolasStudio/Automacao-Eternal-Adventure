@@ -5,8 +5,11 @@ Resource   ../variables/variables.robot
 *** Keywords ***
 Abrir o site e validar o titulo
     # Chrome sem som: a música do jogo não toca durante os testes
-    Open Browser    ${url}   chrome    options=add_argument("--mute-audio")
-    Maximize Browser Window
+    # ${BROWSER}: chrome (com janela) ou headlesschrome (sem janela, usado no GitHub Actions)
+    Open Browser    ${url}   ${BROWSER}
+    ...    options=add_argument("--mute-audio");add_argument("--window-size=1920,1080")
+    # Sem janela, maximizar encolhe a tela: fica o tamanho de --window-size
+    IF    "headless" not in $BROWSER    Maximize Browser Window
     Title Should Be    Eternal Adventure
 
 Validar se estou logado

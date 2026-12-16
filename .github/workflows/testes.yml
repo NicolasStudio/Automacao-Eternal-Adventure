@@ -1,0 +1,46 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install robotframework robotframework-seleniumlibrary
+
+      - name: Criar o arquivo de credenciais
+        env:
+          EMAIL: ${{ secrets.EMAIL }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+        run: |
+          printf '*** Variables ***\n${EMAIL}       %s\n${PASSWORD}    %s\n' "$EMAIL" "$PASSWORD" > resources/variables/credenciais.robot
+
+      # Só os testes rápidos. Ficam de fora o criar_novo_jogo (sobrescreve o
+      # personagem) e o dungeon (loop longo), que rodam localmente.
+      - name: Rodar os testes
+        run: >
+          robot -d results -v BROWSER:headlesschrome
+          tests/efetuar_login.robot
+          tests/continuar_novo_jogo.robot
+          tests/personagem.robot
+          tests/enfermaria.robot
+          tests/loja.robot
+          tests/venda.robot
+          tests/pvp.robot
+
+      - name: Guardar o relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio
+          path: results/

@@ -3,6 +3,7 @@
 Resource    credenciais.robot
 
 *** Variables ***
+${BROWSER}                   chrome
 ${URL}                    https://nicolasstudio.github.io/Eternal-Adventure/
 
 ${MODAL_LOGIN}            css:.login-panel
