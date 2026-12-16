@@ -7,7 +7,6 @@ Resource   ../resources/keywords/continuar_novo_jogo.robot
 Test Setup       Abrir o site e validar o titulo
 Test Teardown    Fechar o navegador
 
-
 *** Test Cases ***
 Criar novo jogo
     Validar se estou logado

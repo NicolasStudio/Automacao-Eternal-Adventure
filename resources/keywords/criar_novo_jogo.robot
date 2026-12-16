@@ -1,6 +1,7 @@
 *** Settings ***
 Resource   ../settings/settings.robot
 Resource   ../variables/variables.robot
+Resource   basics_keywords.robot
 
 *** Keywords ***
 Criar novo jogo
@@ -9,7 +10,7 @@ Criar novo jogo
 
     # Com os 2 espaços de personagem ocupados, o jogo pergunta se pode
     # sobrescrever o personagem atual antes de abrir o modal de nome
-    ${pediu_confirmacao}=    Run Keyword And Return Status
+    ${pediu_confirmacao}=    Status sem print
     ...    Wait Until Element Is Visible    ${OVERWRITE_YES_BUTTON}    timeout=3s
     IF    ${pediu_confirmacao}
         Click Element    ${OVERWRITE_YES_BUTTON}
@@ -65,4 +66,3 @@ Validar que não é possível usar um nome já existente
     # O site consulta o servidor ("Verificando nome...") e então avisa
     Wait Until Element Contains    ${NAME_ENTRY_ERROR}    Esse nome já está sendo usado.    timeout=10s
     Element Should Be Disabled    ${CONFIRM_BUTTON}
-
