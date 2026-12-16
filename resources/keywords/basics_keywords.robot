@@ -63,3 +63,13 @@ Status sem print
     Register Keyword To Run On Failure    ${anterior}
     RETURN    ${status}
 
+Abrir no menu do jogo
+    [Arguments]    ${item}    ${elemento_da_tela}
+    # Clicar num item do menu de baixo que já está aberto fecha a tela.
+    # Só clica se a tela ainda não estiver aberta.
+    Wait Until Element Is Visible    ${HUD_NAV_ITEMS}[${item}]    timeout=30s
+    ${ja_aberta}=    Status sem print    Element Should Be Visible    ${elemento_da_tela}
+    IF    not ${ja_aberta}
+        Click Element    ${HUD_NAV_ITEMS}[${item}]
+    END
+

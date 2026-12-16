@@ -35,8 +35,7 @@ Curar vida completa na enfermaria
     Fechar a enfermaria
 
 Abrir a enfermaria
-    Wait Until Element Is Visible    ${HUD_NAV_ITEMS}[Cidade]    timeout=30s
-    Click Element    ${HUD_NAV_ITEMS}[Cidade]
+    Abrir no menu do jogo    Cidade    ${HOSPITAL_OPTION}
     Wait Until Element Is Visible    ${HOSPITAL_OPTION}    timeout=10s
     Click Element    ${HOSPITAL_OPTION}
     Wait Until Element Is Visible    ${HOSPITAL_MODAL}    timeout=10s
