@@ -67,8 +67,11 @@ Selecionar item da loja
 
 Informar a quantidade
     [Arguments]    ${quantidade}
-    Clear Element Text    ${MARKET_QTY_INPUT}
-    Input Text    ${MARKET_QTY_INPUT}    ${quantidade}
+    # Clear Element Text não limpa esse campo (fica o "1" e vira 110):
+    # seleciona tudo e apaga, como o jogador faria
+    Click Element    ${MARKET_QTY_INPUT}
+    Press Keys    ${MARKET_QTY_INPUT}    CTRL+a    BACKSPACE
+    Input Text    ${MARKET_QTY_INPUT}    ${quantidade}    clear=False
     # Sair do campo confirma o valor (o jogo limita entre 1 e 999)
     Press Keys    ${MARKET_QTY_INPUT}    TAB
     ${valor}=    Get Value    ${MARKET_QTY_INPUT}
@@ -91,4 +94,4 @@ Contar poções pequenas no inventário
     ...    Page Should Contain Element    ${slot}//span[contains(@class,"inventory-quantity")]
     IF    not ${tem_numero}    RETURN    ${1}
     ${quantidade}=    Get Text    ${slot}//span[contains(@class,"inventory-quantity")]
-    RETURN    ${quantidade}
+    RETURN    ${{int(re.sub(r"\D", "", $quantidade))}}

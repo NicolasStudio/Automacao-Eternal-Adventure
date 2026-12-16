@@ -8,9 +8,19 @@ Resource   enfermaria.robot
 *** Keywords ***
 Jogar a dungeon
     [Arguments]    ${dungeon}=forest_1
-    # Joga a dungeon e, terminando de qualquer jeito (vitória, saída ou
-    # morte), salva o jogo para não perder nível, itens e ouro.
-    ${resultado}=    Jogar os andares da dungeon    ${dungeon}
+    # Pula a dungeon se o Skip estiver liberado; senão joga andar por andar.
+    # Terminando de qualquer jeito (vitória, saída ou morte), cura na
+    # enfermaria se precisar e salva o jogo para não perder o progresso.
+    ${pode_pular}=    Verificar se pode pular a dungeon    ${dungeon}
+    IF    ${pode_pular}
+        ${resultado}=    Pular a dungeon
+        ${vida}=    Ler vida    ${PLAYER_HP_TEXT}
+        IF    ${vida}[percentual] < ${VIDA_MINIMA_PERCENTUAL}
+            Curar vida completa na enfermaria
+        END
+    ELSE
+        ${resultado}=    Jogar os andares da dungeon    ${dungeon}
+    END
     Salvar o jogo
     RETURN    ${resultado}
 
@@ -55,11 +65,7 @@ Jogar os andares da dungeon
 
 Entrar na dungeon
     [Arguments]    ${dungeon}
-    Wait Until Element Is Visible    ${HUD_NAV_ITEMS}[Dungeons]    timeout=30s
-    Click Element    ${HUD_NAV_ITEMS}[Dungeons]
-    ${card}=    Set Variable    css:#hud-screen .dungeon-card[data-id="${dungeon}"]
-    Wait Until Element Is Visible    ${card}    timeout=10s
-    Click Element    ${card}
+    Selecionar a dungeon    ${dungeon}
     Wait Until Element Is Enabled    ${DUNGEON_ENTER_BUTTON}    timeout=10s
     ${texto}=    Get Text    ${DUNGEON_ENTER_BUTTON}
     Log    ${texto}
@@ -230,10 +236,15 @@ Tentar preparar o personagem para a dungeon
     RETURN    ${pronto}
 
 Jogar a dungeon várias vezes
-    [Arguments]    ${rodadas}=${RODADAS_DUNGEON}    ${dungeon}=forest_1
+    [Arguments]    ${rodadas}=${RODADAS_DUNGEON}    ${dungeon}=${DUNGEON_ESCOLHIDA}
     # Repete preparar + jogar a dungeon até ${rodadas} vezes. Para antes se o
     # personagem não puder entrar (vida baixa e sem ouro para a enfermaria).
     # Retorna quantas vezes deu cada resultado.
+    # Sem nível para a dungeon escolhida, o teste para aqui (SKIP) com o motivo
+    ${sem_nivel}=    Validar nível para a dungeon    ${dungeon}
+    IF    $sem_nivel
+        Skip    ${sem_nivel}
+    END
     &{resumo}=    Create Dictionary    concluida=${0}    saiu=${0}    derrota=${0}
     ${jogadas}=    Set Variable    ${0}
     FOR    ${rodada}    IN RANGE    1    ${rodadas} + 1
