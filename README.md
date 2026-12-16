@@ -141,7 +141,7 @@ Você não tem nível suficiente: a dungeon deserto_chefe (Boss) exige nível 50
 
 ### Pular a dungeon
 
-Depois de concluir a mesma dungeon **3 vezes**, o jogo libera o botão **Pular**, que simula a dungeon inteira de uma vez. O keyword `Verificar se pode pular a dungeon` lê o selo do card (por exemplo "2/3") e confere se o botão está liberado. Se estiver, a rodada usa `Pular a dungeon`, lê o resultado e segue para a enfermaria e o salvamento. Se não, joga andar por andar.
+Depois de concluir a mesma dungeon **3 vezes**, o jogo libera o botão **Pular**, que simula a dungeon inteira de uma vez. O keyword `Verificar se pode pular a dungeon` lê o selo do card (por exemplo "2/3") e confere se o botão está liberado. Se estiver, a rodada primeiro enche a vida na enfermaria, porque o Pular simula a dungeon inteira com a vida atual. Depois seleciona a dungeon de novo, usa `Pular a dungeon`, lê o resultado e segue para a enfermaria e o salvamento. Se não, joga andar por andar.
 
 ### Repetir a dungeon
 

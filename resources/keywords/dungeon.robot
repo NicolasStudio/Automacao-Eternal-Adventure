@@ -13,6 +13,13 @@ Jogar a dungeon
     # enfermaria se precisar e salva o jogo para não perder o progresso.
     ${pode_pular}=    Verificar se pode pular a dungeon    ${dungeon}
     IF    ${pode_pular}
+        # O Pular simula a dungeon inteira com a vida atual: entra com a vida cheia.
+        # A enfermaria fica na Cidade, então depois seleciona a dungeon de novo.
+        ${curou}=    Curar vida completa na enfermaria
+        IF    not ${curou}
+            Log    Sem ouro para encher a vida: pulando com a vida atual    WARN
+        END
+        Selecionar a dungeon    ${dungeon}
         ${resultado}=    Pular a dungeon
         ${vida}=    Ler vida    ${PLAYER_HP_TEXT}
         IF    ${vida}[percentual] < ${VIDA_MINIMA_PERCENTUAL}
