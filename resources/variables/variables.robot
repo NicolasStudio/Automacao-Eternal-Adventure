@@ -62,6 +62,7 @@ ${UPDATE_REWARD_COLLECT}     css:.update-reward-collect
 ${HUD_PLAYER_AVATAR}         css:#hud-screen .hud-avatar
 ${HUD_PLAYER_NAME}           css:#hud-screen .hud-name
 ${HUD_NAVIGATION}            css:#hud-screen .hud-navigation
+${HUD_PLAYER_LEVEL}          id:hud-level
 
 &{HUD_NAV_ITEMS}
 ...    Personagem=css:#hud-screen .nav-item[data-view="character"]
@@ -157,3 +158,72 @@ ${RODADAS_DUNGEON}           10
 # Avisos da enfermaria
 ${HOSPITAL_TOAST_RESULT}     xpath://*[contains(@class,"game-toast")][contains(.,"Vida restaurada") or contains(.,"Ouro insuficiente")]
 ${TOAST_OURO_INSUFICIENTE}   xpath://*[contains(@class,"game-toast")][contains(.,"Ouro insuficiente")]
+
+# Pular dungeon (liberado depois de concluir a mesma dungeon 3 vezes)
+${DUNGEON_SKIP_BUTTON}            css:#hud-screen .dungeon-skip
+${DUNGEON_SKIP_CONFIRM}           xpath://div[contains(@class,"continue-modal")][h2[contains(.,"Pular Dungeon")]]//button[contains(@class,"continue-yes")]
+${DUNGEON_SKIP_RESULT_TITLE}      css:.reward-modal-overlay .reward-title
+${DUNGEON_SKIP_RESULT_VALUES}     css:.reward-modal-overlay .reward-value
+${DUNGEON_SKIP_RESULT_CONTINUE}   css:.reward-modal-overlay .reward-collect
+
+# Dungeon escolhida para o teste: uma chave de &{DUNGEONS} ou o id do jogo
+# (pode trocar na linha de comando: robot -v DUNGEON_ESCOLHIDA:caverna_1 ...)
+${DUNGEON_ESCOLHIDA}         bosque_1
+
+# Dungeons do jogo: nome no teste = id no jogo (nível mínimo entre parênteses)
+&{DUNGEONS}
+...    bosque_1=forest_1              # (1)
+...    bosque_2=forest_2              # (3)
+...    bosque_3=forest_3              # (7)
+...    bosque_chefe=forest_boss       # (10)
+...    caverna_1=cave_1               # (13)
+...    caverna_2=cave_2               # (15)
+...    caverna_3=cave_3               # (18)
+...    caverna_chefe=cave_boss        # (20)
+...    caverna_4=cave_4               # (23)
+...    caverna_5=cave_5               # (25)
+...    caverna_6=cave_6               # (27)
+...    caverna_chefe_2=cave_boss2     # (30)
+...    oceano_1=ocean_1               # (33)
+...    oceano_2=ocean_2               # (35)
+...    oceano_3=ocean_3               # (37)
+...    oceano_chefe=ocean_boss        # (40)
+...    deserto_1=desert_1             # (43)
+...    deserto_2=desert_2             # (45)
+...    deserto_3=desert_3             # (47)
+...    deserto_chefe=desert_boss      # (50)
+...    vulcao_1=vulcan_1              # (53)
+...    vulcao_2=vulcan_2              # (55)
+...    vulcao_3=vulcan_3              # (57)
+...    vulcao_chefe=vulcan_boss       # (60)
+...    mansao_1=mansion_1             # (63)
+...    mansao_2=mansion_2             # (65)
+...    mansao_3=mansion_3             # (67)
+...    mansao_chefe=mansion_boss      # (70)
+...    floresta_1=Floresta_1          # (73)
+...    floresta_2=Floresta_2          # (75)
+...    floresta_3=Floresta_3          # (77)
+...    floresta_chefe=Floresta_boss   # (80)
+...    inferno_1=hell_1               # (83)
+...    inferno_2=hell_2               # (85)
+...    inferno_3=hell_3               # (87)
+...    inferno_chefe=Hell_boss        # (90)
+
+# Paginação da tela de Dungeons
+${DUNGEON_PREV_PAGE}         css:#hud-screen .dungeon-prev
+${DUNGEON_NEXT_PAGE}         css:#hud-screen .dungeon-next
+
+# Mercado > Vender
+${MARKET_SELL_OPTION}        css:#hud-screen .city-action[data-view="market"]
+${MARKET_SELL_WINDOW}        css:#hud-screen .market-window
+${MARKET_SELL_ITEMS}         css:#hud-screen .market-item
+${MARKET_SELL_BUTTON}        css:#hud-screen .market-sell-button
+${MARKET_SELL_EMPTY}         css:#hud-screen .market-empty
+
+# PVP (só a entrada na fila)
+${PVP_LOBBY_ENTER}           css:#hud-screen .pvp-lobby-enter-button
+${PVP_CHOICE_FREE}           css:.pvp-choice-btn[data-choice="free"]
+${PVP_JOIN}                  css:#hud-screen .pvp-join-button
+${PVP_SEARCHING}             css:#hud-screen .pvp-searching
+${PVP_CANCEL}                css:#hud-screen .pvp-cancel-button
+${PVP_CLOSE}                 css:#hud-screen .pvp-close
