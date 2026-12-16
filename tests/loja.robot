@@ -17,4 +17,5 @@ Comprar poções pequenas na loja
     ${antes}=    Contar poções pequenas no inventário
     Comprar poção pequena    10
     ${depois}=    Contar poções pequenas no inventário
-    Should Be Equal As Integers    ${depois}    ${antes + 10}
+    Should Be Equal As Integers    ${depois}    ${{$antes + 10}}
+    Salvar o jogo

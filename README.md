@@ -41,13 +41,14 @@ resources/
   keywords/                   keywords reutilizáveis, agrupadas por tela
   variables/variables.robot   seletores e dados dos testes
   variables/credenciais.robot e-mail e senha da conta de teste (fora do git)
+  libraries/itens.py          ajudante em Python que lê o tipo e a raridade do item pelo ícone
   settings/settings.robot     bibliotecas usadas
 docs/imagens/                 prints usados neste README
 ```
 
 Os casos de teste só chamam keywords com nomes legíveis, como `Criar novo jogo` e `Selecionar a classe    samurai`. Os seletores, as esperas e os cliques ficam dentro dos keywords.
 
-Cada arquivo de teste abre o navegador no `Test Setup` e fecha no `Test Teardown`. Assim, cada caso começa com um navegador limpo, e o Chrome é fechado mesmo quando o teste falha.
+Cada arquivo de teste abre o navegador no `Test Setup` e fecha no `Test Teardown`. Assim, cada caso começa com um navegador limpo, e o Chrome é fechado mesmo quando o teste falha. O Chrome abre sem som (`--mute-audio`), então a música do jogo não toca durante os testes.
 
 ## Cenários
 
@@ -111,7 +112,7 @@ Em **Cidade → Enfermaria**, o teste usa a **Recuperação Instantânea** ("Cur
 
 ### Dungeon
 
-O teste entra na dungeon (por padrão a primeira, `forest_1`, com 5 andares) e acompanha cada luta, que é automática:
+O teste entra na dungeon escolhida (por padrão a primeira, `bosque_1`, com 5 andares) e acompanha cada luta, que é automática:
 
 1. **Antes de entrar:** identifica o personagem, **equipa os itens do inventário** e, se a vida estiver abaixo de **30%**, cura na enfermaria. O jogo não deixa começar uma dungeon com menos que isso.
 2. **Fim de cada luta:** compara a barra de vida do jogador com a do monstro e registra quem venceu.
@@ -123,6 +124,24 @@ Para equipar, o teste olha cada espaço vazio (arma, capacete, peitoral, calça,
 ![Combate na dungeon](docs/imagens/08-combate.png)
 
 ![Modal de vitória com os itens obtidos](docs/imagens/09-vitoria.png)
+
+### Escolher a dungeon
+
+Cada dungeon tem uma chave no dicionário `&{DUNGEONS}` de `variables.robot`, com o nível mínimo ao lado: de `bosque_1` (nível 1) até `inferno_chefe` (nível 90). A escolhida fica em `${DUNGEON_ESCOLHIDA}` e pode ser trocada na linha de comando, junto com o número de rodadas:
+
+```bash
+robot -d results -v DUNGEON_ESCOLHIDA:caverna_1 -v RODADAS_DUNGEON:5 tests/dungeon.robot
+```
+
+As dungeons ficam em várias páginas. O teste volta para a primeira e avança até achar o card. Antes de começar, compara o nível exigido pelo card com o nível do personagem. Sem nível suficiente, o teste termina como **SKIP** com o motivo:
+
+```
+Você não tem nível suficiente: a dungeon deserto_chefe (Boss) exige nível 50, personagem está no nível 2
+```
+
+### Pular a dungeon
+
+Depois de concluir a mesma dungeon **3 vezes**, o jogo libera o botão **Pular**, que simula a dungeon inteira de uma vez. O keyword `Verificar se pode pular a dungeon` lê o selo do card (por exemplo "2/3") e confere se o botão está liberado. Se estiver, a rodada usa `Pular a dungeon`, lê o resultado e segue para a enfermaria e o salvamento. Se não, joga andar por andar.
 
 ### Repetir a dungeon
 
@@ -159,7 +178,29 @@ Durante o combate a toolbar some, e entre os andares o modal de vitória fica po
 
 Em **Cidade → Mercado → Comprar**, o teste compra Poções Pequenas: escolhe a aba e o item, informa a quantidade, clica em **Comprar** e confere o aviso de sucesso e o desconto exato do ouro.
 
+O teste conta as poções no inventário antes e depois da compra e confere que entraram exatamente as compradas. No fim, salva o jogo.
+
 A loja só libera itens depois que o personagem vence uma dungeon. Enquanto ela estiver vazia, o teste fica como **SKIP** e explica o motivo, em vez de falhar.
+
+### Vender itens repetidos
+
+Em **Cidade → Mercado → Vender**, o teste vende os itens repetidos que não servem mais. Primeiro lê o que está equipado. Depois vende cada item do inventário que é do **mesmo tipo** do equipado e de **raridade igual ou menor**. Por exemplo, com uma Espada Comum equipada, vende as outras Espadas Comuns e guarda o resto.
+
+O tipo e a raridade saem do ícone do item (`weapons/sword-rarity-comum.png`), lido por `resources/libraries/itens.py`. A ordem das raridades é Comum, Incomum, Raro, Místico, Lendário e Ultraje. No fim, o teste confere que o ouro subiu e salva o jogo.
+
+```
+10 de 18 itens são repetidos e inferiores ou iguais ao equipado
+Espada (comum): vendido
+Vendeu 10 itens: ouro 999480 -> 1000080
+```
+
+A comparação é só pela raridade: um item melhorado ou encantado da mesma raridade também é vendido.
+
+### PVP
+
+O teste só simula a entrada na sala: abre o PVP, escolhe **Combate Livre**, o modo (1x1 por padrão), entra na fila, confere a tela "Procurando um oponente..." e cancela.
+
+O combate em si não é automatizado. Ele precisaria de uma segunda conta jogando ao mesmo tempo, e como o jogo também salva os dados no navegador, abrir duas contas em abas do mesmo navegador mistura os personagens. O modo **Cooperativo** fica de fora pelo mesmo motivo (e só libera no nível 100).
 
 ## Próximos cenários
 
@@ -173,6 +214,10 @@ A automação vai crescer seguindo a jornada de um jogador dentro do jogo.
 - [x] Equipar os itens do inventário antes e durante a dungeon
 - [x] Salvar o jogo depois de cada dungeon
 - [x] Repetir a dungeon um número definido de vezes
-- [ ] Concluir uma dungeon inteira
-- [ ] Loja com itens liberados
-- [ ] PVP
+- [x] Concluir uma dungeon inteira
+- [x] Escolher a dungeon e conferir o nível mínimo
+- [x] Pular a dungeon depois de 3 conclusões
+- [x] Loja: comprar poções
+- [x] Mercado: vender itens repetidos
+- [x] PVP: entrar na fila e cancelar
+- [ ] PVP e Cooperativo: combate (precisa de uma segunda conta em outro navegador)
