@@ -1,6 +1,7 @@
 *** Settings ***
 Resource   ../settings/settings.robot
 Resource   ../variables/variables.robot
+Resource   basics_keywords.robot
 
 *** Keywords ***
 Identificar o personagem
@@ -36,8 +37,7 @@ Identificar o personagem
     RETURN    ${personagem}
 
 Abrir a tela do personagem
-    Wait Until Element Is Visible    ${HUD_NAV_ITEMS}[Personagem]    timeout=30s
-    Click Element    ${HUD_NAV_ITEMS}[Personagem]
+    Abrir no menu do jogo    Personagem    ${CHARACTER_TAB_STATUS}
     Wait Until Element Is Visible    ${CHARACTER_TAB_STATUS}    timeout=10s
 
 Ler número do elemento

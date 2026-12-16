@@ -1,6 +1,6 @@
 # Automação Eternal Adventure
 
-Testes automatizados de ponta a ponta do [Eternal Adventure](https://nicolasstudio.github.io/Eternal-Adventure/), um RPG de navegador. A automação usa **Robot Framework** com **SeleniumLibrary** e joga como um jogador de verdade: abre o site, faz login, cria ou continua um personagem e confere que o jogo carregou.
+Testes automatizados de ponta a ponta do [Eternal Adventure](https://nicolasstudio.github.io/Eternal-Adventure/), um RPG de navegador. A automação usa **Robot Framework** com **SeleniumLibrary** e joga como um jogador de verdade: faz login, cria ou continua um personagem, confere o estado dele, cura a vida na enfermaria e enfrenta uma dungeon andar por andar.
 
 ## Tecnologias
 
@@ -91,14 +91,62 @@ Os dois fluxos, criar e continuar, terminam dentro do jogo. Se o modal de recomp
 
 ![Home do jogo com o menu de baixo](docs/imagens/05-home-do-jogo.png)
 
+### Identificar o personagem
+
+Antes de jogar, o teste precisa saber quem é o personagem. Ele abre a tela **Personagem** e lê:
+
+- nível, ouro e vida (atual, máxima e porcentagem), na aba Status;
+- o item de cada espaço de equipamento (arma, capacete, peitoral, calça, bota, anel e amuleto), na aba Equipados;
+- quantos itens há em cada aba do inventário.
+
+Tudo fica na variável `${PERSONAGEM}`, que os próximos passos consultam. Por exemplo: `${PERSONAGEM}[vida_percentual]` ou `${PERSONAGEM}[equipados][arma]`.
+
+![Tela Personagem](docs/imagens/06-personagem.png)
+
+### Enfermaria
+
+Em **Cidade → Enfermaria**, o teste usa a **Recuperação Instantânea** ("Curar Agora"), que troca ouro por vida cheia. Ele confere três coisas: o aviso "Vida restaurada.", a vida cheia e o ouro descontado. O custo fica registrado no log. Se a vida já estiver cheia, não gasta nada.
+
+![Enfermaria](docs/imagens/07-enfermaria.png)
+
+### Dungeon
+
+O teste entra na dungeon (por padrão a primeira, `forest_1`, com 5 andares) e acompanha cada luta, que é automática:
+
+1. **Antes de entrar:** identifica o personagem e, se a vida estiver abaixo de **30%**, cura na enfermaria. O jogo não deixa começar uma dungeon com menos que isso.
+2. **Fim de cada luta:** compara a barra de vida do jogador com a do monstro e registra quem venceu.
+3. **Entre os andares:** fecha o modal de subir de nível, se aparecer. Se a vida estiver abaixo de 30%, abre o inventário pelo modal de vitória e usa as poções que tiver. Com vida suficiente, clica em **Continuar**. Sem poção, clica em **Sair** e cura na enfermaria.
+4. **Derrota:** confere que o jogo saiu do combate e que a vida zerou, depois cura tudo na enfermaria.
+
+![Combate na dungeon](docs/imagens/08-combate.png)
+
+![Modal de vitória com os itens obtidos](docs/imagens/09-vitoria.png)
+
+O keyword `Jogar a dungeon` devolve `concluida`, `saiu` ou `derrota`. Exemplo de log de uma execução:
+
+```
+Andar 1: vitória contra LOBO CINZENTO. Jogador 45/100 (45%) x Monstro 0/18
+Andar 2: derrota para JAVALI. Vida do jogador 0/100
+Personagem morreu: vida 0/100
+Enfermaria: vida 0 -> 100/100 por 201 de ouro
+```
+
+### Loja
+
+Em **Cidade → Mercado → Comprar**, o teste compra Poções Pequenas: escolhe a aba e o item, informa a quantidade, clica em **Comprar** e confere o aviso de sucesso e o desconto exato do ouro.
+
+A loja só libera itens depois que o personagem vence uma dungeon. Enquanto ela estiver vazia, o teste fica como **SKIP** e explica o motivo, em vez de falhar.
+
 ## Próximos cenários
 
 A automação vai crescer seguindo a jornada de um jogador dentro do jogo.
 
 <!-- Adicione aqui cada novo cenário: o que o teste faz e um print da tela. -->
 
-- [ ] Dungeons
-- [ ] Combate
-- [ ] Cidade
-- [ ] Personagem e inventário
+- [x] Personagem: identificar nível, ouro, vida e equipamentos
+- [x] Enfermaria
+- [x] Dungeon: combate andar por andar, cura e derrota
+- [ ] Equipar os itens do inventário antes da dungeon
+- [ ] Concluir uma dungeon inteira
+- [ ] Loja com itens liberados
 - [ ] PVP

@@ -45,8 +45,7 @@ Comprar item da loja
     Fechar a loja
 
 Abrir a loja
-    Wait Until Element Is Visible    ${HUD_NAV_ITEMS}[Cidade]    timeout=30s
-    Click Element    ${HUD_NAV_ITEMS}[Cidade]
+    Abrir no menu do jogo    Cidade    ${MARKET_BUY_OPTION}
     Wait Until Element Is Visible    ${MARKET_BUY_OPTION}    timeout=10s
     Click Element    ${MARKET_BUY_OPTION}
 
