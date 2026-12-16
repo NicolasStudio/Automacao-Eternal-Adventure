@@ -113,23 +113,47 @@ Em **Cidade → Enfermaria**, o teste usa a **Recuperação Instantânea** ("Cur
 
 O teste entra na dungeon (por padrão a primeira, `forest_1`, com 5 andares) e acompanha cada luta, que é automática:
 
-1. **Antes de entrar:** identifica o personagem e, se a vida estiver abaixo de **30%**, cura na enfermaria. O jogo não deixa começar uma dungeon com menos que isso.
+1. **Antes de entrar:** identifica o personagem, **equipa os itens do inventário** e, se a vida estiver abaixo de **30%**, cura na enfermaria. O jogo não deixa começar uma dungeon com menos que isso.
 2. **Fim de cada luta:** compara a barra de vida do jogador com a do monstro e registra quem venceu.
-3. **Entre os andares:** fecha o modal de subir de nível, se aparecer. Se a vida estiver abaixo de 30%, abre o inventário pelo modal de vitória e usa as poções que tiver. Com vida suficiente, clica em **Continuar**. Sem poção, clica em **Sair** e cura na enfermaria.
-4. **Derrota:** confere que o jogo saiu do combate e que a vida zerou, depois cura tudo na enfermaria.
+3. **Entre os andares:** fecha o modal de subir de nível, se aparecer. Depois abre o inventário pelo modal de vitória, equipa o que caiu e, se a vida estiver abaixo de 30%, usa as poções. Com vida suficiente, clica em **Continuar**. Sem poção, clica em **Sair**.
+4. **Fim da dungeon:** venceu, saiu ou morreu, o teste cura na enfermaria se precisar e **salva o jogo**. Na derrota, antes disso, confere que o jogo saiu do combate e que a vida zerou.
+
+Para equipar, o teste olha cada espaço vazio (arma, capacete, peitoral, calça, bota, anel e amuleto) e tenta os itens daquele tipo até um entrar. Os itens que o jogo recusa por nível ou classe ficam de lado.
 
 ![Combate na dungeon](docs/imagens/08-combate.png)
 
 ![Modal de vitória com os itens obtidos](docs/imagens/09-vitoria.png)
 
-O keyword `Jogar a dungeon` devolve `concluida`, `saiu` ou `derrota`. Exemplo de log de uma execução:
+### Repetir a dungeon
+
+Para o personagem evoluir, o teste repete a dungeon várias vezes com o mesmo personagem. Cada rodada é: preparar (equipar e curar), jogar e salvar. O número de rodadas fica na variável `${RODADAS_DUNGEON}` (padrão 10) e pode ser trocado na linha de comando:
+
+```bash
+robot -d results -v RODADAS_DUNGEON:3 tests/dungeon.robot
+```
+
+O loop para antes se o personagem não tiver como se preparar: vida abaixo de 30% e ouro insuficiente para a enfermaria. No fim, mostra um resumo. Exemplo de uma execução com 2 rodadas:
 
 ```
-Andar 1: vitória contra LOBO CINZENTO. Jogador 45/100 (45%) x Monstro 0/18
-Andar 2: derrota para JAVALI. Vida do jogador 0/100
-Personagem morreu: vida 0/100
+===== Rodada 1 de 2 =====
+Personagem: nível 1, ouro 999729, vida 100/100
+Andar 1: vitória contra LOBO CINZENTO. Jogador 67/100 x Monstro 0/18
+Andar 2: vitória contra JAVALI. Jogador 34/100 x Monstro 0/18
+Andar 3: derrota para LOBO CINZENTO. Vida do jogador 0/100
 Enfermaria: vida 0 -> 100/100 por 201 de ouro
+Jogo salvo
+===== Rodada 2 de 2 =====
+Andar 2: vitória contra JAVALI. Jogador 113/113 (100%)
+Personagem subiu de nível
+Andar 5: derrota para FERA TRICEFÁLICA. Vida do jogador 0/113
+Fim: 2 de 2 rodadas. Concluídas 0, saídas 0, derrotas 2. Personagem nível 2
 ```
+
+### Salvar o jogo
+
+O keyword `Salvar o jogo` clica no botão **Salvar** da toolbar do canto superior direito e confere o aviso "Jogo salvo!". Assim o nível, os itens e o ouro continuam na próxima execução, e os testes seguem sempre com o mesmo personagem, sem voltar ao nível 1.
+
+Durante o combate a toolbar some, e entre os andares o modal de vitória fica por cima. Por isso o teste salva quando a dungeon termina.
 
 ### Loja
 
@@ -146,7 +170,9 @@ A automação vai crescer seguindo a jornada de um jogador dentro do jogo.
 - [x] Personagem: identificar nível, ouro, vida e equipamentos
 - [x] Enfermaria
 - [x] Dungeon: combate andar por andar, cura e derrota
-- [ ] Equipar os itens do inventário antes da dungeon
+- [x] Equipar os itens do inventário antes e durante a dungeon
+- [x] Salvar o jogo depois de cada dungeon
+- [x] Repetir a dungeon um número definido de vezes
 - [ ] Concluir uma dungeon inteira
 - [ ] Loja com itens liberados
 - [ ] PVP

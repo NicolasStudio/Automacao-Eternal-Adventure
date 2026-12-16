@@ -9,11 +9,11 @@ Test Teardown    Fechar o navegador
 
 
 *** Test Cases ***
-Jogar a primeira dungeon
+Repetir a primeira dungeon
+    # Quantidade de rodadas: ${RODADAS_DUNGEON} em variables.robot,
+    # ou na linha de comando: robot -v RODADAS_DUNGEON:3 tests/dungeon.robot
     Validar se estou logado
     Continuar o jogo com um personagem existente
     Coletar recompensa de atualização se aparecer
     Validar que estou na home do jogo
-    Preparar o personagem para a dungeon
-    ${resultado}=    Jogar a dungeon    forest_1
-    Log    Resultado da dungeon: ${resultado}
+    Jogar a dungeon várias vezes    ${RODADAS_DUNGEON}    forest_1

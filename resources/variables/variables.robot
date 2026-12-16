@@ -77,6 +77,7 @@ ${CHARACTER_HP_TEXT}         css:#hud-screen .character-bars .character-bar:firs
 ${CHARACTER_TAB_STATUS}      css:#hud-screen .character-tab[data-tab="status"]
 ${CHARACTER_TAB_EQUIPPED}    css:#hud-screen .character-tab[data-tab="equipped"]
 ${INVENTORY_ITEM}            css:#hud-screen .inventory-slot.has-item
+${EQUIP_BUTTON}              css:#hud-screen .equip-button
 
 # Espaços de equipamento (aba Equipados): nome no teste = data-slot no jogo
 &{EQUIPMENT_SLOTS}
@@ -142,3 +143,17 @@ ${HOSPITAL_MODAL}            css:.hospital-modal
 ${HOSPITAL_GOLD}             id:hospital-gold
 ${HOSPITAL_INSTANT_HEAL}     css:.hospital-modal .hospital-instant
 ${HOSPITAL_CLOSE}            css:.hospital-modal .hospital-close
+
+# Salvar o jogo (hud-toolbar, canto superior direito; some durante o combate)
+${HUD_TOOLBAR_TOGGLE}        css:#hud-screen #btn-toolbar-toggle
+${HUD_SAVE_BUTTON}           css:#hud-screen #btn-save
+# Botões de fechar das telas que podem cobrir a toolbar
+${HUD_OPEN_WINDOW_CLOSE}     css:#hud-screen .city-close, #hud-screen .character-close, #hud-screen .dungeon-close
+
+# Quantas vezes a dungeon é repetida (pode trocar na linha de comando:
+# robot -v RODADAS_DUNGEON:3 tests/dungeon.robot)
+${RODADAS_DUNGEON}           10
+
+# Avisos da enfermaria
+${HOSPITAL_TOAST_RESULT}     xpath://*[contains(@class,"game-toast")][contains(.,"Vida restaurada") or contains(.,"Ouro insuficiente")]
+${TOAST_OURO_INSUFICIENTE}   xpath://*[contains(@class,"game-toast")][contains(.,"Ouro insuficiente")]
