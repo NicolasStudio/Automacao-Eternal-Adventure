@@ -51,4 +51,5 @@ Coletar recompensa de atualização se aparecer
     END
 
 Fechar o navegador
-    Close Browser
+    # Fecha todas as janelas abertas pelo teste, mesmo se ele falhou no meio
+    Close All Browsers
