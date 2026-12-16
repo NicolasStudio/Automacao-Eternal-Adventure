@@ -70,3 +70,75 @@ ${HUD_NAVIGATION}            css:#hud-screen .hud-navigation
 ...    Fazenda=css:#hud-screen .nav-item[data-view="farm"]
 ...    PVP=css:#hud-screen .nav-item[data-view="pvp"]
 ...    Cooperativo=css:#hud-screen .nav-item[data-view="coop"]
+# Tela Personagem (menu de baixo > Personagem)
+${CHARACTER_LEVEL}           css:#hud-screen .character-level
+${CHARACTER_GOLD}            css:#hud-screen .character-gold
+${CHARACTER_HP_TEXT}         css:#hud-screen .character-bars .character-bar:first-child .character-text
+${CHARACTER_TAB_STATUS}      css:#hud-screen .character-tab[data-tab="status"]
+${CHARACTER_TAB_EQUIPPED}    css:#hud-screen .character-tab[data-tab="equipped"]
+${INVENTORY_ITEM}            css:#hud-screen .inventory-slot.has-item
+
+# Espaços de equipamento (aba Equipados): nome no teste = data-slot no jogo
+&{EQUIPMENT_SLOTS}
+...    arma=weapon
+...    capacete=helmet
+...    peitoral=chest
+...    calca=leg
+...    bota=boot
+...    anel=ring
+...    amuleto=amulet
+
+# Abas do inventário: anel e amuleto ficam juntos em "Acessórios"
+&{INVENTORY_TABS}
+...    arma=weapon
+...    capacete=helmet
+...    peitoral=chest
+...    calca=leg
+...    bota=boot
+...    acessorio=accessory
+
+# Dungeon
+# Abaixo disso o teste cura antes de entrar ou de seguir para o próximo andar
+${VIDA_MINIMA_PERCENTUAL}    30
+${DUNGEON_ENTER_BUTTON}      css:#hud-screen .dungeon-enter
+${PLAYER_HP_TEXT}            id:hp-text
+${MONSTER_NAME}              css:.monster-panel .monster-name
+${MONSTER_HP_TEXT}           id:monster-hp-text
+
+# Modais do fim de cada andar
+${REWARD_MODAL}              css:.reward-modal:not(.levelup-modal)
+${REWARD_CONTINUE}           css:.reward-action-continue
+${REWARD_EXIT}               css:.reward-action-exit
+${REWARD_INVENTORY}          css:.reward-action-inventory
+${REWARD_COLLECT}            css:.reward-collect, .reward-collect-action
+${LEVELUP_CLOSE}             css:.levelup-modal .modal-close
+${DUNGEON_COMPLETE_BUTTON}   css:.dungeon-complete-button
+
+# Cura na tela Personagem (aba de itens do inventário)
+${CHARACTER_CLOSE}           css:#hud-screen .character-close
+${INVENTORY_TAB_ITEMS}       css:#hud-screen .inventory-tab[data-tab="item"]
+# O clique vai no quadradinho do item (o slot), não na imagem dentro dele
+${INVENTORY_POTION}          xpath://*[@id="hud-screen"]//div[contains(@class,"inventory-slot") and contains(@class,"has-item")][img[contains(@alt,"Poção")]]
+${MAX_HEAL_BUTTON}           css:#hud-screen .max-heal-button
+${USE_POTION_BUTTON}         css:#hud-screen .use-potion-button
+
+# Loja: Cidade > Mercado > Comprar
+${MARKET_BUY_OPTION}         css:#hud-screen .city-action[data-view="market-buy"]
+${MARKET_QTY_INPUT}          css:#hud-screen .market-buy-qty-input
+${MARKET_GOLD}               css:#hud-screen .market-buy-info .market-buy-section:first-child .value
+${MARKET_PRICE}              css:#hud-screen .market-buy-total
+${MARKET_BUY_BUTTON}         css:#hud-screen .market-buy-button
+${MARKET_CLOSE}              css:#hud-screen .market-close
+${MARKET_EMPTY}              css:#hud-screen .market-buy-empty
+${GAME_TOAST}                css:.game-toast
+
+# Itens da loja: nome no teste = aba e id do item no jogo
+&{MARKET_ITEMS}
+...    pocao_pequena=item:smallPotion
+
+# Enfermaria: Cidade > Saúde > Ir para Enfermaria > Curar Agora
+${HOSPITAL_OPTION}           css:#hud-screen .city-action[data-view="hospital"]
+${HOSPITAL_MODAL}            css:.hospital-modal
+${HOSPITAL_GOLD}             id:hospital-gold
+${HOSPITAL_INSTANT_HEAL}     css:.hospital-modal .hospital-instant
+${HOSPITAL_CLOSE}            css:.hospital-modal .hospital-close
